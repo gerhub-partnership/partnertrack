@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Felt City Tours — Partner Tracker</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: 'Segoe UI', -apple-system, sans-serif; background: #FAFAFA; color: #333; }
+
+  .header { background: #E8731A; padding: 14px 24px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; position: sticky; top: 0; z-index: 100; }
+  .header-brand { display: flex; align-items: center; gap: 10px; }
+  .header-icon { width: 34px; height: 34px; border-radius: 50%; background: rgba(255,255,255,0.2); display: flex; align-items: center; justify-content: center; font-size: 16px; }
+  .header-title { color: #FFF; font-weight: 700; font-size: 17px; }
+  .header-sub { color: rgba(255,255,255,0.8); font-size: 11px; }
+  .nav { display: flex; gap: 4px; flex-wrap: wrap; }
+  .nav-btn { padding: 6px 14px; border-radius: 6px; border: none; cursor: pointer; font-size: 12px; font-weight: 600; background: rgba(255,255,255,0.2); color: #FFF; transition: all 0.15s; }
+  .nav-btn.active { background: #FFF; color: #E8731A; }
+
+  .main { padding: 20px 24px; max-width: 1200px; margin: 0 auto; }
+
+  .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 20px; }
+  .stat-card { background: #FFF; border-radius: 10px; padding: 14px 16px; box-shadow: 0 1px 3px rgba(0,0,0,0.07); }
+  .stat-label { font-size: 10px; color: #999; text-transform: uppercase; letter-spacing: 0.5px; }
+  .stat-value { font-size: 26px; font-weight: 700; margin-top: 2px; }
+
+  .cards-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; }
+  .card { background: #FFF; border-radius: 10px; padding: 18px; box-shadow: 0 1px 3px rgba(0,0,0,0.07); }
+  .card-title { font-weight: 700; font-size: 14px; margin-bottom: 10px; }
+
+  .toolbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; flex-wrap: wrap; gap: 8px; }
+  .filters { display: flex; gap: 6px; flex-wrap: wrap; }
+  .filters select { padding: 6px 10px; border-radius: 6px; border: 1px solid #DDD; font-size: 12px; background: #FFF; }
+  .actions { display: flex; gap: 6px; }
+
+  .btn { padding: 7px 16px; border-radius: 6px; border: none; cursor: pointer; font-size: 12px; font-weight: 600; transition: all 0.15s; }
+  .btn-primary { background: #E8731A; color: #FFF; }
+  .btn-primary:hover { background: #D16315; }
+  .btn-outline { background: #FFF; border: 1px solid #DDD; color: #555; }
+  .btn-outline:hover { background: #F5F5F5; }
+  .btn-danger { background: #FFF; border: 1px solid #FFCDD2; color: #F44336; font-size: 11px; padding: 4px 10px; }
+  .btn-sm { font-size: 11px; padding: 4px 10px; }
+
+  .partner-card { background: #FFF; border-radius: 10px; padding: 14px 16px; margin-bottom: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.07); border-left: 4px solid #CCC; }
+  .partner-header { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 6px; }
+  .partner-name { font-weight: 700; font-size: 15px; }
+  .partner-meta { font-size: 11px; color: #888; margin-top: 2px; }
+  .partner-badges { display: flex; gap: 4px; flex-wrap: wrap; }
+  .badge { padding: 2px 8px; border-radius: 10px; font-size: 10px; font-weight: 600; }
+  .partner-stats { display: flex; gap: 14px; margin-top: 8px; flex-wrap: wrap; }
+  .partner-stats span { font-size: 11px; color: #666; }
+  .partner-stats strong { color: #333; }
+  .partner-notes { font-size: 11px; color: #888; font-style: italic; margin-top: 5px; }
+  .partner-actions { display: flex; gap: 6px; margin-top: 8px; }
+
+  .pipeline-container { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 10px; }
+  .pipeline-col { min-width: 210px; max-width: 250px; flex: 0 0 auto; }
+  .pipeline-header { display: flex; align-items: center; gap: 5px; padding: 6px 10px; border-radius: 6px; margin-bottom: 8px; font-size: 12px; font-weight: 600; }
+  .pipeline-header .dot { width: 8px; height: 8px; border-radius: 50%; }
+  .pipeline-header .count { margin-left: auto; font-weight: 700; }
+  .pipeline-card { background: #FFF; border-radius: 8px; padding: 10px 12px; margin-bottom: 6px; box-shadow: 0 1px 3px rgba(0,0,0,0.07); cursor: pointer; border-left: 3px solid #CCC; transition: transform 0.1s; }
+  .pipeline-card:hover { transform: translateY(-1px); box-shadow: 0 2px 6px rgba(0,0,0,0.1); }
+  .pipeline-card-name { font-weight: 600; font-size: 12px; }
+  .pipeline-card-type { font-size: 10px; color: #888; margin-top: 1px; }
+  .pipeline-card-badges { display: flex; gap: 3px; margin-top: 5px; flex-wrap: wrap; }
+  .pipeline-empty { text-align: center; padding: 16px; color: #CCC; font-size: 11px; }
+
+  .bar-row { display: flex; align-items: center; margin-bottom: 6px; }
+  .bar-label { flex: 1; font-size: 12px; color: #555; }
+  .bar-track { width: 110px; height: 7px; background: #EEE; border-radius: 4px; overflow: hidden; margin-right: 6px; }
+  .bar-fill { height: 100%; background: #E8731A; border-radius: 4px; }
+  .bar-count { font-size: 12px; font-weight: 600; width: 18px; }
+
+  .status-row { display: flex; align-items: center; margin-bottom: 5px; }
+  .status-dot { width: 9px; height: 9px; border-radius: 50%; margin-right: 7px; flex-shrink: 0; }
+  .status-label { flex: 1; font-size: 12px; color: #555; }
+  .status-count { font-size: 12px; font-weight: 600; }
+
+  .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.4); display: flex; align-items: center; justify-content: center; z-index: 1000; padding: 16px; }
+  .modal { background: #FFF; border-radius: 12px; padding: 24px; width: 100%; max-width: 520px; max-height: 90vh; overflow-y: auto; box-shadow: 0 8px 32px rgba(0,0,0,0.2); }
+  .modal-title { font-weight: 700; font-size: 17px; margin-bottom: 16px; }
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .form-full { grid-column: 1 / -1; }
+  .form-label { font-size: 11px; color: #666; margin-bottom: 3px; display: block; }
+  .form-input { width: 100%; padding: 7px 10px; border-radius: 6px; border: 1px solid #DDD; font-size: 13px; }
+  .form-input:focus { outline: none; border-color: #E8731A; }
+  textarea.form-input { resize: vertical; }
+  .form-actions { display: flex; gap: 8px; margin-top: 14px; justify-content: flex-end; }
+
+  .export-bar { display: flex; gap: 6px; align-items: center; margin-top: 16px; padding-top: 12px; border-top: 1px solid #EEE; }
+  .export-bar span { font-size: 11px; color: #999; }
+
+  @media (max-width: 600px) {
+    .main { padding: 14px; }
+    .stats-grid { grid-template-columns: repeat(2, 1fr); }
+    .form-grid { grid-template-columns: 1fr; }
+    .form-full { grid-column: auto; }
+  }
+</style>
+</head>
+<body>
+
+<div id="app"></div>
+
+<script>
+const CLUSTERS = ["Demand Generator", "Capacity Builder", "Experience Provider", "Enabler & Funder"];
+const MODELS = ["Resell", "Collaboration", "Not Yet Decided"];
+const STATUSES = ["Researching", "Outreach Sent", "In Conversation", "Negotiating", "Agreement Signed", "Active", "On Hold", "Exited"];
+const SEASONS = ["Peak (May-Sep)", "Off-Season (Oct-Apr)", "Year-Round"];
+const SC = {
+  "Researching": "#9E9E9E", "Outreach Sent": "#FF9800", "In Conversation": "#2196F3",
+  "Negotiating": "#9C27B0", "Agreement Signed": "#4CAF50", "Active": "#2E7D32",
+  "On Hold": "#795548", "Exited": "#F44336"
+};
+
+const SAMPLE = [
+  { id:1, name:"Nomadic Expeditions", type:"Tour Operator", cluster:"Demand Generator", model:"Collaboration", status:"Active", season:"Peak (May-Sep)", score:22, contact:"Anand Munkhuu", email:"info@nomadicexpeditions.com", notes:"High interest. Existing relationship. Premium segment.", tours:12, revenue:960, lastContact:"2026-03-15" },
+  { id:2, name:"Goyo Travel", type:"Tour Operator", cluster:"Demand Generator", model:"Collaboration", status:"Active", season:"Peak (May-Sep)", score:20, contact:"Goyo Reston", email:"info@goyotravel.com", notes:"High interest. Good brand alignment.", tours:8, revenue:640, lastContact:"2026-03-20" },
+  { id:3, name:"Mongolia Quest", type:"Tour Operator", cluster:"Demand Generator", model:"Resell", status:"In Conversation", season:"Peak (May-Sep)", score:18, contact:"Gereltuv Dashdoorov", email:"info@mongoliaquest.com", notes:"Has done ger tours before by request.", tours:0, revenue:0, lastContact:"2026-02-28" },
+  { id:4, name:"Eternal Landscapes", type:"Tour Operator", cluster:"Capacity Builder", model:"Collaboration", status:"Negotiating", season:"Year-Round", score:19, contact:"Jessica", email:"info@eternal-landscapes.co.uk", notes:"Interested in volunteer tourism angle.", tours:0, revenue:0, lastContact:"2026-03-10" },
+];
+
+let partners = [];
+let view = "dashboard";
+let modal = null; // null or partner object (empty for new)
+let filters = { status: "All", cluster: "All", model: "All" };
+
+function load() {
+  try {
+    const d = localStorage.getItem("fc-partners");
+    if (d) { partners = JSON.parse(d); if (partners.length > 0) return; }
+  } catch(e) {}
+  partners = JSON.parse(JSON.stringify(SAMPLE));
+  save();
+}
+
+function save() { localStorage.setItem("fc-partners", JSON.stringify(partners)); }
+
+function nextId() { return Math.max(0, ...partners.map(p => p.id)) + 1; }
+
+function esc(s) { const d = document.createElement("div"); d.textContent = s; return d.innerHTML; }
+
+function filtered() {
+  return partners.filter(p =>
+    (filters.status === "All" || p.status === filters.status) &&
+    (filters.cluster === "All" || p.cluster === filters.cluster) &&
+    (filters.model === "All" || p.model === filters.model)
+  );
+}
+
+function stats() {
+  const s = { total: partners.length, active: 0, pipeline: 0, tours: 0, revenue: 0, resell: 0, collab: 0 };
+  const byCl = {}; CLUSTERS.forEach(c => byCl[c] = 0);
+  const bySt = {}; STATUSES.forEach(st => bySt[st] = 0);
+  partners.forEach(p => {
+    if (p.status === "Active") s.active++;
+    if (!["Active","Exited","On Hold"].includes(p.status)) s.pipeline++;
+    s.tours += p.tours || 0;
+    s.revenue += p.revenue || 0;
+    if (p.model === "Resell") s.resell++;
+    if (p.model === "Collaboration") s.collab++;
+    if (byCl[p.cluster] !== undefined) byCl[p.cluster]++;
+    if (bySt[p.status] !== undefined) bySt[p.status]++;
+  });
+  s.byCluster = CLUSTERS.map(c => ({ name: c, count: byCl[c] }));
+  s.byStatus = STATUSES.filter(st => bySt[st] > 0).map(st => ({ name: st, count: bySt[st] }));
+  return s;
+}
+
+function exportCSV() {
+  const headers = ["Name","Type","Cluster","Model","Status","Season","Score","Contact","Email","Tours","Revenue","Last Contact","Notes"];
+  const rows = partners.map(p => [p.name,p.type,p.cluster,p.model,p.status,p.season,p.score,p.contact,p.email,p.tours,p.revenue,p.lastContact,p.notes].map(v => `"${String(v||'').replace(/"/g,'""')}"`).join(","));
+  const csv = [headers.join(","), ...rows].join("\n");
+  const blob = new Blob([csv], { type: "text/csv" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "feltcity_partners_" + new Date().toISOString().slice(0,10) + ".csv";
+  a.click();
+}
+
+function options(arr, selected) {
+  return arr.map(o => `<option ${o === selected ? "selected" : ""}>${esc(o)}</option>`).join("");
+}
+
+function render() {
+  const s = stats();
+  const app = document.getElementById("app");
+
+  let html = `
+  <div class="header">
+    <div class="header-brand">
+      <div class="header-icon">🏔</div>
+      <div><div class="header-title">Felt City Tours</div><div class="header-sub">Partner Tracker</div></div>
+    </div>
+    <div class="nav">
+      <button class="nav-btn ${view==="dashboard"?"active":""}" onclick="setView('dashboard')">Dashboard</button>
+      <button class="nav-btn ${view==="partners"?"active":""}" onclick="setView('partners')">Partners</button>
+      <button class="nav-btn ${view==="pipeline"?"active":""}" onclick="setView('pipeline')">Pipeline</button>
+    </div>
+  </div>
+  <div class="main">`;
+
+  if (view === "dashboard") {
+    const statCards = [
+      { label: "Total Partners", value: s.total, color: "#E8731A" },
+      { label: "Active", value: s.active, color: "#2E7D32" },
+      { label: "In Pipeline", value: s.pipeline, color: "#2196F3" },
+      { label: "Total Tours", value: s.tours, color: "#9C27B0" },
+      { label: "Revenue", value: "$" + s.revenue.toLocaleString(), color: "#FF9800" },
+    ];
+    html += `<div class="stats-grid">${statCards.map(c => `
+      <div class="stat-card" style="border-left:4px solid ${c.color}">
+        <div class="stat-label">${c.label}</div>
+        <div class="stat-value" style="color:${c.color}">${c.value}</div>
+      </div>`).join("")}</div>`;
+
+    html += `<div class="cards-grid">`;
+    // Model split
+    html += `<div class="card"><div class="card-title">Partnership Models</div>
+      <div style="display:flex;gap:14px">
+        <div style="flex:1;text-align:center;padding:14px;background:#FFF5ED;border-radius:8px">
+          <div style="font-size:30px;font-weight:700;color:#E8731A">${s.resell}</div><div style="font-size:11px;color:#888">Resell</div>
+        </div>
+        <div style="flex:1;text-align:center;padding:14px;background:#E8F5E9;border-radius:8px">
+          <div style="font-size:30px;font-weight:700;color:#2E7D32">${s.collab}</div><div style="font-size:11px;color:#888">Collaboration</div>
+        </div>
+      </div></div>`;
+    // By cluster
+    html += `<div class="card"><div class="card-title">By Cluster</div>
+      ${s.byCluster.map(c => `<div class="bar-row">
+        <div class="bar-label">${esc(c.name)}</div>
+        <div class="bar-track"><div class="bar-fill" style="width:${Math.min(100,(c.count/Math.max(1,s.total))*100)}%"></div></div>
+        <div class="bar-count">${c.count}</div>
+      </div>`).join("")}</div>`;
+    // By status
+    html += `<div class="card"><div class="card-title">Status Overview</div>
+      ${s.byStatus.map(st => `<div class="status-row">
+        <span class="status-dot" style="background:${SC[st.name]}"></span>
+        <span class="status-label">${esc(st.name)}</span>
+        <span class="status-count">${st.count}</span>
+      </div>`).join("")}</div>`;
+    html += `</div>`;
+
+    // Export
+    html += `<div class="export-bar"><span>Export data:</span>
+      <button class="btn btn-outline btn-sm" onclick="exportCSV()">Download CSV</button>
+      <button class="btn btn-outline btn-sm" onclick="resetData()">Reset to Sample Data</button>
+    </div>`;
+  }
+
+  else if (view === "partners") {
+    html += `<div class="toolbar">
+      <div class="filters">
+        <select onchange="setFilter('status',this.value)">${options(["All",...STATUSES], filters.status)}</select>
+        <select onchange="setFilter('cluster',this.value)">${options(["All",...CLUSTERS], filters.cluster)}</select>
+        <select onchange="setFilter('model',this.value)">${options(["All",...MODELS], filters.model)}</select>
+      </div>
+      <div class="actions">
+        <button class="btn btn-outline btn-sm" onclick="exportCSV()">Export CSV</button>
+        <button class="btn btn-primary" onclick="openNew()">+ Add Partner</button>
+      </div>
+    </div>`;
+
+    const fp = filtered();
+    if (fp.length === 0) {
+      html += `<div style="text-align:center;padding:40px;color:#999">No partners match your filters.</div>`;
+    }
+    fp.forEach(p => {
+      const mc = p.model === "Resell" ? "#E8731A" : p.model === "Collaboration" ? "#2E7D32" : "#666";
+      const mb = p.model === "Resell" ? "#FFF5ED" : p.model === "Collaboration" ? "#E8F5E9" : "#F5F5F5";
+      html += `<div class="partner-card" style="border-left-color:${SC[p.status]||'#CCC'}">
+        <div class="partner-header">
+          <div>
+            <div class="partner-name">${esc(p.name)}</div>
+            <div class="partner-meta">${esc(p.type)}${p.contact ? " · "+esc(p.contact) : ""}${p.email ? " · "+esc(p.email) : ""}</div>
+          </div>
+          <div class="partner-badges">
+            <span class="badge" style="background:${SC[p.status]}22;color:${SC[p.status]}">${esc(p.status)}</span>
+            <span class="badge" style="background:${mb};color:${mc}">${esc(p.model)}</span>
+            <span class="badge" style="background:#F0F0F0;color:#666">${esc(p.cluster)}</span>
+          </div>
+        </div>
+        <div class="partner-stats">
+          <span>Score: <strong>${p.score}/25</strong></span>
+          <span>Season: <strong>${esc(p.season)}</strong></span>
+          <span>Tours: <strong>${p.tours}</strong></span>
+          <span>Revenue: <strong>$${p.revenue}</strong></span>
+          ${p.lastContact ? `<span>Last contact: <strong>${esc(p.lastContact)}</strong></span>` : ""}
+        </div>
+        ${p.notes ? `<div class="partner-notes">${esc(p.notes)}</div>` : ""}
+        <div class="partner-actions">
+          <button class="btn btn-outline btn-sm" onclick="openEdit(${p.id})">Edit</button>
+          <button class="btn btn-danger btn-sm" onclick="delPartner(${p.id})">Remove</button>
+        </div>
+      </div>`;
+    });
+  }
+
+  else if (view === "pipeline") {
+    html += `<div style="font-weight:700;font-size:15px;margin-bottom:14px">Partnership Pipeline</div>`;
+    html += `<div class="pipeline-container">`;
+    STATUSES.filter(st => st !== "Exited").forEach(status => {
+      const inSt = partners.filter(p => p.status === status);
+      html += `<div class="pipeline-col">
+        <div class="pipeline-header" style="background:${SC[status]}15;color:${SC[status]}">
+          <span class="dot" style="background:${SC[status]}"></span>${esc(status)}<span class="count">${inSt.length}</span>
+        </div>`;
+      if (inSt.length === 0) {
+        html += `<div class="pipeline-empty">No partners</div>`;
+      }
+      inSt.forEach(p => {
+        const mc = p.model === "Resell" ? "#E8731A" : p.model === "Collaboration" ? "#2E7D32" : "#666";
+        const mb = p.model === "Resell" ? "#FFF5ED" : p.model === "Collaboration" ? "#E8F5E9" : "#F5F5F5";
+        html += `<div class="pipeline-card" style="border-left-color:${SC[status]}" onclick="openEdit(${p.id})">
+          <div class="pipeline-card-name">${esc(p.name)}</div>
+          <div class="pipeline-card-type">${esc(p.type)}</div>
+          <div class="pipeline-card-badges">
+            <span class="badge" style="background:${mb};color:${mc};font-size:9px">${esc(p.model)}</span>
+            <span class="badge" style="background:#F0F0F0;color:#666;font-size:9px">${p.score}/25</span>
+          </div>
+        </div>`;
+      });
+      html += `</div>`;
+    });
+    html += `</div>`;
+  }
+
+  html += `</div>`; // close main
+
+  // Modal
+  if (modal !== null) {
+    const m = modal;
+    const isEdit = m.id !== undefined;
+    html += `<div class="modal-overlay" onclick="if(event.target===this)closeModal()">
+      <div class="modal">
+        <div class="modal-title">${isEdit ? "Edit Partner" : "Add New Partner"}</div>
+        <div class="form-grid">
+          <div class="form-full"><label class="form-label">Partner Name *</label><input class="form-input" id="f-name" value="${esc(m.name||"")}"></div>
+          <div><label class="form-label">Type (e.g. Tour Operator)</label><input class="form-input" id="f-type" value="${esc(m.type||"")}"></div>
+          <div><label class="form-label">Contact Person</label><input class="form-input" id="f-contact" value="${esc(m.contact||"")}"></div>
+          <div class="form-full"><label class="form-label">Email</label><input class="form-input" id="f-email" value="${esc(m.email||"")}"></div>
+          <div><label class="form-label">Cluster</label><select class="form-input" id="f-cluster">${options(CLUSTERS, m.cluster||CLUSTERS[0])}</select></div>
+          <div><label class="form-label">Model</label><select class="form-input" id="f-model">${options(MODELS, m.model||MODELS[2])}</select></div>
+          <div><label class="form-label">Status</label><select class="form-input" id="f-status">${options(STATUSES, m.status||STATUSES[0])}</select></div>
+          <div><label class="form-label">Season</label><select class="form-input" id="f-season">${options(SEASONS, m.season||SEASONS[0])}</select></div>
+          <div><label class="form-label">Score (0–25)</label><input class="form-input" type="number" id="f-score" min="0" max="25" value="${m.score||0}"></div>
+          <div><label class="form-label">Tours Completed</label><input class="form-input" type="number" id="f-tours" min="0" value="${m.tours||0}"></div>
+          <div><label class="form-label">Revenue ($)</label><input class="form-input" type="number" id="f-revenue" min="0" value="${m.revenue||0}"></div>
+          <div><label class="form-label">Last Contact</label><input class="form-input" type="date" id="f-lastContact" value="${m.lastContact||""}"></div>
+          <div class="form-full"><label class="form-label">Notes</label><textarea class="form-input" id="f-notes" rows="3">${esc(m.notes||"")}</textarea></div>
+        </div>
+        <div class="form-actions">
+          <button class="btn btn-outline" onclick="closeModal()">Cancel</button>
+          <button class="btn btn-primary" onclick="savePartner(${isEdit ? m.id : -1})">${isEdit ? "Update" : "Add Partner"}</button>
+        </div>
+      </div>
+    </div>`;
+  }
+
+  app.innerHTML = html;
+}
+
+function setView(v) { view = v; render(); }
+function setFilter(k, v) { filters[k] = v; render(); }
+
+function openNew() { modal = { name:"",type:"",cluster:CLUSTERS[0],model:MODELS[2],status:STATUSES[0],season:SEASONS[0],score:0,contact:"",email:"",notes:"",tours:0,revenue:0,lastContact:"" }; render(); }
+function openEdit(id) { const p = partners.find(x => x.id === id); if (p) { modal = {...p}; render(); } }
+function closeModal() { modal = null; render(); }
+
+function savePartner(id) {
+  const f = {
+    name: document.getElementById("f-name").value.trim(),
+    type: document.getElementById("f-type").value.trim(),
+    cluster: document.getElementById("f-cluster").value,
+    model: document.getElementById("f-model").value,
+    status: document.getElementById("f-status").value,
+    season: document.getElementById("f-season").value,
+    score: parseInt(document.getElementById("f-score").value) || 0,
+    contact: document.getElementById("f-contact").value.trim(),
+    email: document.getElementById("f-email").value.trim(),
+    notes: document.getElementById("f-notes").value.trim(),
+    tours: parseInt(document.getElementById("f-tours").value) || 0,
+    revenue: parseInt(document.getElementById("f-revenue").value) || 0,
+    lastContact: document.getElementById("f-lastContact").value,
+  };
+  if (!f.name) { alert("Please enter a partner name."); return; }
+  if (id > 0) {
+    partners = partners.map(p => p.id === id ? { ...f, id } : p);
+  } else {
+    partners.push({ ...f, id: nextId() });
+  }
+  save(); modal = null; render();
+}
+
+function delPartner(id) {
+  if (confirm("Remove this partner?")) {
+    partners = partners.filter(p => p.id !== id);
+    save(); render();
+  }
+}
+
+function resetData() {
+  if (confirm("Reset all data to sample partners? This will erase your changes.")) {
+    partners = JSON.parse(JSON.stringify(SAMPLE));
+    save(); render();
+  }
+}
+
+load();
+render();
+</script>
+</body>
+</html>
